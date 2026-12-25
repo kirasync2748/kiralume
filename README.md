@@ -17,8 +17,6 @@ Pick your light, set your mood, and make it yours.
 
 ---
 
-Three colour themes for your VS Code workspace. Pick your light, set your mood, and make it yours.
-
 |                                          Dawn                                           |                                              Daylight                                               |                                              Midnight                                               |
 | :-------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------: |
 | [![KiraLume Dawn in VS Code](assets/screenshots/dawn.png)](assets/screenshots/dawn.png) | [![KiraLume Daylight in VS Code](assets/screenshots/daylight.png)](assets/screenshots/daylight.png) | [![KiraLume Midnight in VS Code](assets/screenshots/midnight.png)](assets/screenshots/midnight.png) |
