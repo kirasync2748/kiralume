@@ -26,6 +26,20 @@ function contrast(a, b) {
   return (high + 0.05) / (low + 0.05);
 }
 
+function composite(foreground, background) {
+  if (foreground.length === 7) return foreground;
+  const alpha = parseInt(foreground.slice(7, 9), 16) / 255;
+  return `#${[1, 3, 5]
+    .map((i) => {
+      const fg = parseInt(foreground.slice(i, i + 2), 16);
+      const bg = parseInt(background.slice(i, i + 2), 16);
+      return Math.round(fg * alpha + bg * (1 - alpha))
+        .toString(16)
+        .padStart(2, "0");
+    })
+    .join("")}`;
+}
+
 test("only Midnight, Dawn and Daylight are shipped", async () => {
   assert.deepEqual(themes.map((t) => t.label).sort(), [
     "KiraLume Dawn",
@@ -59,6 +73,7 @@ for (const { label, uiTheme, theme } of themes) {
       ["statusBar.foreground", "statusBar.background"],
       ["terminal.foreground", "terminal.background"],
       ["input.foreground", "input.background"],
+      ["inputOption.activeForeground", "inputOption.activeBackground"],
     ]) {
       assert.ok(
         contrast(c[fg], c[bg]) >= 4.5,
@@ -90,6 +105,27 @@ for (const { label, uiTheme, theme } of themes) {
 }
 
 for (const { label, theme } of themes) {
+  test(`${label}: current and other Find matches remain readable`, () => {
+    const c = theme.colors;
+    for (const foreground of [
+      "editor.findMatchForeground",
+      "editor.findMatchHighlightForeground",
+    ]) {
+      assert.ok(c[foreground], `Missing ${foreground}`);
+      for (const background of [
+        "editor.findMatchBackground",
+        "editor.findMatchHighlightBackground",
+      ]) {
+        const surface = composite(c[background], c["editor.background"]);
+        const ratio = contrast(composite(c[foreground], surface), surface);
+        assert.ok(
+          ratio >= 4.5,
+          `${foreground} on ${background}: ${ratio.toFixed(2)} < 4.5`,
+        );
+      }
+    }
+  });
+
   test(`${label}: workbench surfaces and language families have explicit coverage`, () => {
     for (const key of [
       "testing.iconPassed",

@@ -288,5 +288,7 @@ export function workbenchColors(p) {
     "notebookStatusSuccessIcon.foreground": p.green,
   });
 
+  if (p.kind === "light") colors["inputOption.activeForeground"] = p.fg;
+
   return colors;
 }

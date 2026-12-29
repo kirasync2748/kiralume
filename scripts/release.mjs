@@ -37,12 +37,17 @@ export function publishRelease(tag, repository, run = runGh) {
   const readAssets = () =>
     JSON.parse(run(["api", `repos/${repository}/releases/tags/${tag}`])).assets;
   const assetsBefore = readAssets();
-  // GitHub treats asset names case-insensitively. Move the old spelling aside
-  // until the new upload is verified, so a failed upload still has a download.
-  const oldLocal = assetsBefore.find((asset) => asset.name === "kiralume.vsix");
+  // Preserve any existing VSIX until the replacement assets are verified.
+  const oldLocal = assetsBefore.find(
+    (asset) => asset.name.toLowerCase() === "kiralume.vsix",
+  );
   if (oldLocal) {
     const temporaryName = `kiralume-legacy-${oldLocal.id}.vsix`;
-    if (assetsBefore.some((asset) => asset.name === temporaryName))
+    if (
+      assetsBefore.some(
+        (asset) => asset.name.toLowerCase() === temporaryName.toLowerCase(),
+      )
+    )
       throw new Error(`Cannot reserve legacy asset name ${temporaryName}`);
     run([
       "api",
