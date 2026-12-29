@@ -2,7 +2,7 @@
   "name": "kiralume",
   "displayName": "KiraLume",
   "description": "Dawn, Daylight and Midnight: three complete colour palettes for your VS Code workspace.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "publisher": "kirasync2748",
   "engines": {
     "vscode": "^1.96.0",
@@ -68,7 +68,7 @@
   },
   "overrides": {
     "@vscode/vsce": {
-      "minimatch": "11.0.1"
+      "minimatch": "11.0.30"
     }
   },
   "allowScripts": {

@@ -24,6 +24,15 @@ Pick your light, set your mood, and make it yours.
 
 Select a preview to see it at full size. KiraLume colours the editor, terminal and surrounding workbench, including source control, debugging, notebooks and settings. Syntax and semantic colours work with the language support installed in VS Code.
 
+## Install KiraLume
+
+KiraLume requires VS Code 1.96.0 or later.
+
+- **Marketplace:** Open the Extensions view, search for `kirasync2748.kiralume`, and select **Install**. You can also open the [KiraLume Marketplace listing](https://marketplace.visualstudio.com/items?itemName=kirasync2748.kiralume).
+- **VSIX:** Download `KiraLume.vsix` from [GitHub Releases](https://github.com/kirasync2748/KiraLume/releases). In the Command Palette, run **Extensions: Install from VSIX** and select the downloaded file.
+
+After installing, run **Preferences: Color Theme** from the Command Palette and choose **KiraLume Dawn**, **KiraLume Daylight**, or **KiraLume Midnight**.
+
 ## Make it yours
 
 Open **Preferences: Open User Settings (JSON)** and add your own colours. For example, these settings select Midnight and adjust its editor background, cursor and comments:

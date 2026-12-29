@@ -18,7 +18,15 @@ function github({ existing = true, assets = [], fail } = {}) {
             ? "list"
             : "assets"
         : subcommand;
-    if (fail === action) throw new Error(`${action} failed`);
+    if (fail === action) {
+      if (action === "upload") {
+        const index = state.findIndex(
+          (asset) => asset.name === "KiraLume.vsix",
+        );
+        if (index >= 0) state.splice(index, 1);
+      }
+      throw new Error(`${action} failed`);
+    }
     if (action === "list") return releaseExists ? "123" : "";
     if (action === "create") {
       releaseExists = true;
@@ -101,26 +109,28 @@ test("renames the conflicting old asset and removes only legacy assets after upl
   );
 });
 
-test("an interrupted upload retains old downloads and can be retried", () => {
-  const client = github({
-    assets: ["kiralume.vsix", "kiralume-marketplace.vsix"],
-    fail: "upload",
+for (const oldName of ["kiralume.vsix", "KiraLume.vsix", "KIRALUME.VSIX"]) {
+  test(`an interrupted upload retains ${oldName} and can be retried`, () => {
+    const client = github({
+      assets: [oldName, "kiralume-marketplace.vsix"],
+      fail: "upload",
+    });
+    assert.throws(
+      () => publishRelease("v1.0.0", "owner/themes", client.run),
+      /upload failed/,
+    );
+    assert.deepEqual(
+      client.state.map((a) => a.name),
+      ["kiralume-legacy-1.vsix", "kiralume-marketplace.vsix"],
+    );
+    client.setFailure(undefined);
+    publishRelease("v1.0.0", "owner/themes", client.run);
+    assert.deepEqual(
+      client.state.map((a) => a.name),
+      ["KiraLume.vsix", "SHA256SUMS.txt"],
+    );
   });
-  assert.throws(
-    () => publishRelease("v1.0.0", "owner/themes", client.run),
-    /upload failed/,
-  );
-  assert.deepEqual(
-    client.state.map((a) => a.name),
-    ["kiralume-legacy-1.vsix", "kiralume-marketplace.vsix"],
-  );
-  client.setFailure(undefined);
-  publishRelease("v1.0.0", "owner/themes", client.run);
-  assert.deepEqual(
-    client.state.map((a) => a.name),
-    ["KiraLume.vsix", "SHA256SUMS.txt"],
-  );
-});
+}
 
 for (const step of ["list", "assets", "rename", "upload", "delete-asset"]) {
   test(`release publishing reports ${step} errors`, () => {
@@ -161,7 +171,9 @@ test("invalid release inputs cannot invoke GitHub", () => {
 });
 
 test("a missing checksum prevents legacy asset cleanup", () => {
-  const client = github({ assets: ["kiralume-marketplace.vsix"] });
+  const client = github({
+    assets: ["KiraLume.vsix", "kiralume-marketplace.vsix"],
+  });
   const run = (args) => {
     const result = client.run(args);
     if (args[1] === "upload")
@@ -176,4 +188,20 @@ test("a missing checksum prevents legacy asset cleanup", () => {
     /SHA256SUMS.txt is missing/,
   );
   assert.ok(client.state.some((a) => a.name === "kiralume-marketplace.vsix"));
+  assert.ok(client.state.some((a) => a.name === "kiralume-legacy-1.vsix"));
+});
+
+test("a case-insensitive backup name collision leaves the original untouched", () => {
+  const client = github({
+    assets: ["KiraLume.vsix", "KIRALUME-LEGACY-1.VSIX"],
+  });
+  assert.throws(
+    () => publishRelease("v1.0.0", "owner/themes", client.run),
+    /Cannot reserve legacy asset name/,
+  );
+  assert.deepEqual(
+    client.state.map((a) => a.name),
+    ["KiraLume.vsix", "KIRALUME-LEGACY-1.VSIX"],
+  );
+  assert.ok(!client.calls.some((args) => args[1] === "upload"));
 });
